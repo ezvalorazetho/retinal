@@ -1,0 +1,8 @@
+#!/bin/bash
+
+rm -rf output/*
+
+./build
+
+qemu-system-i386 -drive format=raw,file=output/bootimage.bin
+

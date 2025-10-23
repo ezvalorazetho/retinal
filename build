@@ -1,0 +1,20 @@
+#!/bin/bash
+set -e
+
+mkdir -p output
+
+# Boot sector
+nasm -f bin boot/boot.asm -o output/boot.bin
+
+# 32-bit loader
+nasm -f elf32 boot/load32.asm -o output/load32.o
+
+# Kernel (C)
+i386-elf-gcc -ffreestanding -m32 -O0 -c kernel/main.c -o output/kernel.o
+
+# Link
+i386-elf-ld -T link.ld -o output/retinal.elf output/load32.o output/kernel.o
+i386-elf-objcopy -O binary output/retinal.elf output/retinal.bin
+
+# Gabungkan jadi 1 image bootable
+cat output/boot.bin output/retinal.bin > output/bootimage.bin
